@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피아의 염주</title>
+<meta name="claude:search" content="한 캐릭터의 비밀 설정을 염주알 다섯 개에 나누어 담고, 알마다 비밀번호를 넣어 하나씩 굴려 여는 페이지입니다. 검붉은 장미 덩굴이 뒤덮은 돌담 위에 은빛 염주가 걸려 있고, 알을 열 때마다 이야기가 더 깊고 서늘해집니다. 비밀번호로 여는 캐릭터 프로필, 단계식 설정 공개 페이지와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400&family=Hahmlet:wght@200;300;500&family=Gowun+Batang&display=swap" rel="stylesheet">
+<style>
+/* VOICE hushed, devout, a little cruel; each bead colder than the last
+   IDEA a mala of five beads: roll one bead with the right word and a layer of P comes loose
+   PICTURE the string of beads hanging across the first screen, dark until opened, then silver
+   COLOUR near-black with wine, foil silver, one blood red that grows deeper as you go down
+   TYPE Bodoni Moda italic for Latin, Hahmlet for Korean display, Gowun Batang for text
+   LAYOUT one centred column like a sutra scroll; beads on top, five sealed layers below */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#0e0a0b;--ink:#ece8e8;--soft:#a99c9e;--line:#3a2a2d;--blood:#9e1f33;--rose:#d9a3ad;--foil:linear-gradient(100deg,#8f8a8c 0%,#f6f3f4 22%,#a9a3a5 42%,#fff 58%,#999395 78%,#e6e1e2 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.9 "Gowun Batang",serif;overflow-x:clip;word-break:keep-all}
+.foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lat{font-family:"Bodoni Moda",serif;font-style:italic}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#wall{position:fixed;inset:0;z-index:0;background:url('bg-roses.jpg') center/cover;filter:brightness(.5) saturate(1.05)}
+#wall::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,10,11,.25),rgba(14,10,11,.7))}
+header,main{position:relative;z-index:1}
+#bgm{position:fixed;top:14px;right:14px;z-index:5;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a9a3a5 55%,#4a4446);color:#2a1a1e;font:20px/48px serif;text-align:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+#bgm.off{background:radial-gradient(circle at 35% 30%,#6a3a44,#2a1218 60%,#0b0506);color:#d9cfd1}
+#bgm:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+header{text-align:center;padding:64px max(5vw,18px) 10px;background:radial-gradient(ellipse at 50% 0%,rgba(158,31,51,.28),transparent 62%)}
+.call{margin:0;color:var(--rose);font-size:16px}
+h1{margin:18px 0 4px;font:500 clamp(34px,6vw,52px)/1.05 "Hahmlet",serif;letter-spacing:.08em;text-wrap:balance}
+.sub{margin:14px 0 0;color:var(--soft);font:300 14px "Hahmlet",serif}
+.mala{max-width:980px;margin:18px auto 0}
+.mala svg{width:100%;height:auto;display:block;overflow:visible}
+.bead{cursor:pointer;transition:filter .6s}
+.bead circle.b{transition:fill .9s}
+.bead.locked{filter:brightness(.75)}
+.bead.next circle.ring{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{stroke-opacity:.9}}
+.bead text{font:300 26px "Hahmlet",serif;fill:#d9cfd1;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.bead.open text{fill:#2a1a1e}
+.guide{margin:6px 0 0;color:var(--soft);font-size:14px}
+.count{margin:4px 0 0;font:300 13px "Hahmlet",serif;color:var(--rose)}
+</style>
+<div id="wall" aria-hidden="true"></div>
+<div id="stars" aria-hidden="true"></div>
+<style>
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;align-content:center;gap:14px;padding:24px;background:#000;cursor:pointer;text-align:center;transition:opacity 1.6s}
+#intro.hide{opacity:0;pointer-events:none;transition:opacity .45s ease-in}
+#intro.flash p{animation:none;opacity:1;color:#fff;text-shadow:0 0 16px rgba(255,255,255,.95),0 0 42px rgba(217,163,173,.8);transition:text-shadow .22s,color .22s}
+#intro.flash .tap{opacity:0}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#stars i{position:absolute;border-radius:50%;background:#f4eef0;box-shadow:0 0 6px rgba(255,255,255,.8);opacity:0;animation:twinkle var(--d) ease-in-out var(--w) infinite}
+#stars i.r{background:#e2aab4;box-shadow:0 0 6px rgba(217,163,173,.9)}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:var(--o);transform:scale(1)}}
+#intro p{margin:0;color:#e6dcdd;font:200 clamp(18px,3.6vw,24px)/1.6 "Hahmlet",serif;opacity:0;animation:fadein 2s ease forwards}
+#intro p:nth-child(2){animation-delay:1.6s}
+#intro .tap{margin-top:30px;font-size:12px;color:#5a4d50;animation-delay:3.4s}
+@keyframes fadein{to{opacity:1}}
+</style>
+<div id="intro" role="button" tabindex="0" aria-label="눌러서 들어가기"><p>그대가 보았던 것 과는</p><p>어쩌면 조금 다른 염주 몇알의 이야기</p><p class="tap">눌러 주세요</p></div><p>눌러서 염주를 쥐어 주세요</p></div>
+<audio id="song" src="Karma.mp3" loop preload="auto"></audio>
+<button id="bgm" class="off" type="button" aria-label="배경 음악 켜기">♪</button>
+<header>
+  <p class="call">"이런 나를, 아무도 좋아하지 않을테니."</p>
+  <p class="sub"><span class="lat">Fiammetta Ortensia Francesca Belladonna</span></p>
+  <div class="mala"><svg id="mala" viewBox="0 0 1000 290" role="img" aria-label="다섯 알 염주"></svg></div>
+  <p class="guide">염주 알을 누르고 맞는 말을 넣으면 한 알씩 뜯어집니다. 앞의 알을 굴려야 다음 알이 움직입니다!</p>
+  <p class="count" id="count"></p>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:10px max(5vw,18px) 90px}
+.layer{margin-top:56px;padding:0 4px;scroll-margin-top:20px;text-shadow:0 1px 10px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+.layer::before{content:"";display:block;width:14px;height:14px;margin:0 auto 34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a9a3a5 55%,#4a4446)}
+.layer[data-i="0"]::before{display:none}
+.lh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.lh h2{margin:0;font:400 clamp(24px,3.6vw,32px)/1.1 "Hahmlet",serif}
+.lh .lat{color:var(--soft);font-size:17px}
+.hint{margin:10px 0 0;color:var(--soft);font-size:15px}
+form{display:flex;gap:14px;margin-top:16px;align-items:center}
+input{flex:1 1 200px;min-height:46px;padding:8px 2px;border:0;border-bottom:1px solid #a99c9e;border-radius:0;background:transparent;color:var(--ink);font:16px "Gowun Batang",serif}
+input:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button{width:64px;height:64px;padding:0;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#4a2a31 0,#1c1013 55%,#070405 100%);border:1px solid #5a4447;box-shadow:none;color:#f3eeee;font:15px "Gowun Batang",serif;letter-spacing:.04em;cursor:pointer;text-shadow:none}
+button:hover{filter:brightness(1.25)}
+.msg{min-height:1.6em;margin:8px 0 0;color:var(--rose);font-size:14px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sealed .body{display:none}.open .gate{display:none}
+.waiting .gate form{display:none}
+.waiting .hint::after{content:" (앞의 알을 먼저 굴리셔야 합니다)";color:#7d6a6d}
+.body{margin-top:18px;animation:rise 1.2s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
+.body p{margin:0 0 14px}
+.body h3{margin:26px 0 8px;font:300 18px "Hahmlet",serif;color:var(--rose)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 6px}
+dt{color:var(--soft);white-space:nowrap}dd{margin:0}
+.q{margin:18px 0;padding-left:16px;border-left:1px solid var(--blood);color:var(--rose)}
+.lhs{display:grid;gap:10px;margin:6px 0 14px}
+.lhs div{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:baseline}
+.lhs b{font:italic 400 22px "Bodoni Moda",serif;color:var(--rose)}
+.trait b{display:block;font:300 17px "Hahmlet",serif;color:var(--ink);margin-bottom:2px}
+.trait b .lat{color:var(--soft);margin-right:8px}
+.end{text-align:center;margin-top:30px;font:200 clamp(20px,3.4vw,28px)/1.5 "Hahmlet",serif}
+.reset{display:block;width:auto;height:auto;margin:40px auto 0;padding:10px;background:none;box-shadow:none;border-radius:0;color:#a99c9e;font-size:13px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
+</style>
+<main>
+
+<section class="layer sealed" data-i="0" id="bead-1">
+  <div class="lh"><h2>첫 알, 첫 기억</h2><span class="lat">Prima</span></div>
+  <div class="gate">
+    <p class="hint">그의 가장 소중한 이름</p>
+    <form><input aria-label="첫 알의 말" autocomplete="off" placeholder="말을 넣어 주세요"><button>굴리기</button></form>
+    <p class="msg" aria-live="polite"></p>
+  </div>
+  <div class="body">
+    <h3>먼저 늙는 사람</h3>
+    <p>사람은 뱀파이어보다 아주 빨리 늙는다. 어머니의 머리가 하얗게 세는 동안 피아는 아주 조금밖에 자라지 않았고, 어머니는 끝내 먼저 떠났다. 어머니가 새 하얗게 새 돌아가는 것을 지켜보는건 오직 25살의 피아 뿐. 마지막까지 그를 부른 이름은 pi...였나, pia...(피야?) 였나? 지금은 기억나지 않는다. 그 이름의 끝을 아직도 모르고 있다. 그 뒤 그를 부르는 이름은 아주 길게도 따라 붙고 있지만 말이다.</p>
+  </div>
+</section>
+
+<section class="layer sealed" data-i="1" id="bead-2">
+  <div class="lh"><h2>둘째 알, 가문</h2><span class="lat">Secunda</span></div>
+  <div class="gate">
+    <p class="hint">그가 꺼리는 것</p>
+    <form><input aria-label="둘째 알의 말" autocomplete="off" placeholder="말을 넣어 주세요"><button>굴리기</button></form>
+    <p class="msg" aria-live="polite"></p>
+  </div>
+  <div class="body">
+    <h3>가문 앞에 설 때의 모습</h3>
+    <p>가문의 연회에 불려 갈 때만 본모습으로 선다. 앞머리 한 올 남기지 않고 뒤로 넘겨 빗고, 눈동자를 억지로 붉게 끌어올린다.</p>
+    <p>깃을 높이 세운 검은 롱코트는 뒷자락이 길게 갈라져 있고, 검은 베스트를 끝까지 채운 흰 셔츠 목에는 크라바트를 둘렀다. 매듭에는 핏빛 브로치가, 한쪽 귀에는 붉은 보석 귀걸이가 달려 있으며, 두 손은 검은 장갑에 감싸여 있다. 은반지는 장갑 속에 숨긴다.</p>
+    <p>...</p>
+    <p class="q">다만,<br>흥분을 주체하지 못할 때도 이렇게 변한다.</p>
+  </div>
+</section>
+
+<section class="layer sealed" data-i="2" id="bead-3">
+  <div class="lh"><h2>셋째 알, 병상</h2><span class="lat">Tertia</span></div>
+  <div class="gate">
+    <p class="hint">그의 섬멸 아래의 한자</p>
+    <form><input aria-label="셋째 알의 말" autocomplete="off" placeholder="말을 넣어 주세요"><button>굴리기</button></form>
+    <p class="msg" aria-live="polite"></p>
+  </div>
+  <div class="body">
+    <h3>사인, 낙상 落傷</h3>
+    <p>가문이 기울인 잔을 뿌리치다, 잔과 함께 병상에서 굴러떨어졌다.</p>
+    <p>인공호흡기가 떼어진 채였다. 붉은 잔이 먼저 바닥에 부딪쳐 쏟아졌고, 그 위로 그가 떨어졌다.</p>
+    <p>피를 거절한 2500년이 그를 이미 다 말려 놓았기에, 그 한 번의 추락을 버티지 못했다. 한때 밤마다 혼자 춤을 추던 몸이, 고작 병상 높이를 견디지 못했다.</p>
+    <p class="q">그는 이런 연유를 알까?</p>
+  </div>
+</section>
+
+<section class="layer sealed" data-i="3" id="bead-4">
+  <div class="lh"><h2>넷째 알, 생각</h2><span class="lat">Quarta</span></div>
+  <div class="gate">
+    <p class="hint">그가 새벽 염불을 멈추지 못하게 하는 목소리</p>
+    <form><input aria-label="넷째 알의 말" autocomplete="off" placeholder="말을 넣어 주세요"><button>굴리기</button></form>
+    <p class="msg" aria-live="polite"></p>
+  </div>
+  <div class="body">
+    <p class="trait"><b><span class="lat">i.</span>염세적인</b>2500년을 살며 본 것은 태어나고, 늙고, 떠나는 일의 되풀이뿐이었다. 그에게 삶은 고(苦)이고, 세상은 언젠가 끝나야 할 긴 꿈이다. 기장밥 한 솥 익는 사이에 꾼 한평생처럼, 깨고 나면 아무것도 남지 않으리란 걸 안다.</p>
+    <p class="trait"><b><span class="lat">ii.</span>해탈에 집착하는</b>불교는 모든 집착을 내려놓으라 가르치지만, 그는 그 가르침 하나만은 놓지 못한다. 열반, 다시는 태어나지 않는 것. 새벽마다 외는 염불은 기도라기보다 주문에 가깝다. 놓으라는 말을 누구보다 꽉 쥐고 있는 사람이다.</p>
+    <p class="trait"><b><span class="lat">iii.</span>모든 존재를 혐오하는, 그래서 어여삐 여기는</b>그가 미워하는 것은 사람이 아니라 사람이 존재한다는 사실이다. 태어나는 순간 늙음과 이별이 따라붙으니까. 그래서 그는 누구에게나 다정하다. 곧 사라질 것을, 사라져야 할 것을 쓰다듬듯이. "중생을 어여삐 여겨서요." 그 말은 거짓이 아니다.</p>
+    <p class="trait"><b><span class="lat">iv.</span>뒤틀린</b>어머니를 다시 만나고 싶다던 소원은, 어머니가 다시는 태어나지 않기를 바라는 소원으로 뒤집혔다. 자비와 혐오, 신앙과 저주가 한 몸에 엉켜 있다. 정작 그는 자신이 뒤틀렸다는 걸 모른다. 가장 올바른 길을 걷고 있다고 믿는다.</p>
+    <h3>염불</h3>
+    <p>그가 염불을 멈추지 못하는 건, 멈추면 어머니의 목소리가 희미해질까 봐서다.</p>
+    <h3>무서워하는 것</h3>
+    <div class="lhs">
+      <div><b>i</b><span>피</span></div>
+      <div><b>ii</b><span>거울. 반쪽이라 흐릿하게만 비치는 것만 같다고.</span></div>
+      <div><b>iii</b><span>다시 혼자 남는 것</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="layer sealed" data-i="4" id="bead-5">
+  <div class="lh"><h2>마지막 알, 마지막 날</h2><span class="lat">Ultima</span></div>
+  <div class="gate">
+    <p class="hint">2500년 동안 내지 못한 것</p>
+    <form><input aria-label="마지막 알의 말" autocomplete="off" placeholder="말을 넣어 주세요"><button>굴리기</button></form>
+    <p class="msg" aria-live="polite"></p>
+  </div>
+  <div class="body">
+    <h3>마지막 날</h3>
+    <p>피를 마시지 않는 몸은 아주 천천히 말라 갔다. 몇 해간은 춤을 추지 못하였고, 몇 개월간은 병상에 누워 있게 되었다. 숨이 끊어지기 하루 전날, 오랜만에 가문이 찾아왔다. 그들은 피아의 인공호흡기를 떼어 내고, 그의 턱을 붙들고 붉은 잔을 기울였다.</p>
+    <p>피아는 끝까지 피를 삼키지 않았다. 그리고 2500년 동안 한 번도 내지 않았던 화를, 그 순간 처음으로 냈다. 그렇게 성을 내다 끝내 잔도 뒤집히고, 피아도 뒤집히며 숨이 끊어졌다.</p>
+    <p class="q">... 숨이 멎을 때 피를 삼켰던가?<br>삼켰던 것 같기도 하다. 따뜻하고 비릿한 맛이 있었다.</p>
+    <p>분노였을까, 피였을까. 어느 쪽이든, 그는 열반에도 다음 생에도 닿지 못하고 이곳에 남았다.</p>
+    <h3>오토마나</h3>
+    <p>오토마나의 가장 큰 비밀을 알고 있는 마지막 생명체. 그가 가끔 흡혈귀로서 주체를 못 하고 무언가를 물고 싶어 할 때, 그녀는 피하지 않는다고 한다. 둘의 관계에 대해 말하기 어려운 것은 피차일반인, 무겁고도 애매한 관계.</p>
+    <p class="end foil">" 어떤 곳에도 귀의하지 못할 생은 언제나. "</p>
+  </div>
+</section>
+
+<style>
+#fin{position:fixed;inset:0;z-index:10;background:#050304;display:grid;place-items:center;align-content:center;gap:10px;padding:24px;opacity:0;transition:opacity 1.2s;cursor:pointer;overflow:hidden}
+#fin.on{opacity:1}
+#fin::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(158,31,51,.85),rgba(80,8,20,.4) 45%,transparent 70%);opacity:0;transform:translateY(40%);transition:opacity 3s,transform 4s ease-out}
+#fin.blood::before{opacity:1;transform:none}
+#finBeads{position:relative;width:min(560px,90vw);height:auto;overflow:visible}
+#finBeads .fc{transition:opacity .25s}#finBeads.snap .fc{opacity:0}
+#finBeads g{transform-box:fill-box;transform-origin:center}
+#finBeads g.fall{animation:fall 1.6s cubic-bezier(.5,0,.9,.4) forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.2}}
+#finText{position:relative;display:grid;gap:14px;text-align:center;max-width:30em;min-height:8em}
+#finText p{margin:0;font-size:17px;color:#e6dcdd;opacity:0;filter:blur(6px);transition:opacity 1.4s,filter 1.4s}
+#finText p.show{opacity:1;filter:none}
+#finText p.last{margin-top:18px;font:200 clamp(22px,4vw,32px)/1.4 "Hahmlet",serif}
+#fin .skip{position:absolute;bottom:18px;left:0;right:0;text-align:center;margin:0;color:#6a5a5d;font-size:13px}
+#mala.broken path{opacity:.18;stroke-dasharray:6 10}
+#mala .bead{transform-box:fill-box;transform-origin:center;transition:transform 1.4s cubic-bezier(.3,1.4,.5,1)}
+</style>
+<div id="fin" hidden aria-live="polite">
+  <svg id="finBeads" viewBox="0 0 600 160" aria-hidden="true"></svg>
+  <div id="finText"></div>
+  <p class="skip">누르면 넘어갑니다</p>
+</div>
+
+<button class="reset" id="reset" type="button">염주를 처음으로 되돌리기</button>
+</main>
+
+<script>
+{
+const KEYS=[["f3196a88d35c245e75dd210d8e5fc6ddaf27c1fe638ce0cd96a87cf4bfa3829c", "8a69cc9df905d0a9c189a4dc513a84b0c54b5649f8f0b725905345b53fadcfb4", "cce6630a4894a148982e2822d7b7197dd5c8df7f29b9181e43b03716c85fd8e9", "85b42e1702877c851eb7412fe958c8fb447c3207b4798fadab42ea8539046ce1", "148de9c5a7a44d19e56cd9ae1a554bf67847afb0c58f6e12fa29ac7ddfca9940", "f8d26a768faa332266d8b489acb755fd2f3ac6f17df738bd1a7fc88a11056562", "fce077c83940a5fb3349e2bc577c74da5d64dc653dcd59986bcfae22c96bbdf8"], ["d30e5128c801fcdbc729f4feb0097e5144641e1d01f6020ea73102ca78f27f67"], ["988e192bc6091a64c08981811b11a677f89443d761ba715f05ce8ed4385c560b", "27d62e5a4ba1bd92c04aa342644fceabfa6ef719eea10dfc88777c85f4dbe9d2"], ["a8f7e3b1e379f4880b79081a1e2bc38e3ea8d020b4e0c03c466d4f266bd1fda9", "9498f9014908e2891f1fd762ac31112088d69b69a6cac4d88a019b7e167375b2", "b12507077b8cca7b6418ac9e550d62ae8e30db80d59d56a54ddb4842ca09d757", "2733b36adf111dbc03524aa568359f0f13b75c86518da4ba1c5b6883465f65d5", "a8727cbbd1136b9082d0888095604e7926a7847d0553b094858f864c0d7de4fb"], ["950afe85bf406364ecdd0c72ec58754853e7d61961fd921ffb5968e9904efa68", "5a90f06f273092fc4e707dda4f38dafc5dc84f8f524b5c8c23612a00daf647d1"]];
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const NAMES=['一','二','三','四','五'];
+const SAVE='pia-mala-open';
+let opened=0;
+try{opened=Math.min(5,parseInt(localStorage.getItem(SAVE)||'0',10)||0)}catch(e){}
+
+const svg=document.getElementById('mala');
+const xs=[150,325,500,675,850];
+const yAt=x=>50+(1-((x-500)/430)**2)*140;
+let s='<defs><radialGradient id="dk" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#4a2a31"/><stop offset=".55" stop-color="#1c1013"/><stop offset="1" stop-color="#070405"/></radialGradient>'
+ +'<radialGradient id="sv" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#d9d4d6"/><stop offset=".75" stop-color="#8f888b"/><stop offset="1" stop-color="#4a4446"/></radialGradient>'
+ +'<radialGradient id="sm" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#6a4a50"/><stop offset="1" stop-color="#150b0d"/></radialGradient></defs>';
+let d='M40 '+yAt(40).toFixed(1);
+for(let x=60;x<=960;x+=20)d+=' L'+x+' '+yAt(x).toFixed(1);
+s+='<path d="'+d+'" fill="none" stroke="#7d5a60" stroke-width="1.5"/>';
+for(let x=70;x<=930;x+=29){if(xs.some(b=>Math.abs(b-x)<56))continue;s+='<circle cx="'+x+'" cy="'+yAt(x).toFixed(1)+'" r="9" fill="url(#sm)"/>'}
+xs.forEach((x,i)=>{const y=yAt(x).toFixed(1);
+ s+='<g class="bead" data-i="'+i+'" tabindex="0" role="button" aria-label="'+(i+1)+'번째 알">'
+  +'<ellipse cx="'+x+'" cy="'+(+y+52)+'" rx="34" ry="6" fill="#000" opacity=".45"/>'
+  +'<circle class="ring" cx="'+x+'" cy="'+y+'" r="52" fill="none" stroke="#9e1f33" stroke-opacity=".15" stroke-width="2"/>'
+  +'<circle class="b" cx="'+x+'" cy="'+y+'" r="44" fill="url(#dk)" stroke="#5a4447"/>'
+  +'<ellipse cx="'+(x-14)+'" cy="'+(y-18)+'" rx="12" ry="6" fill="#fff" opacity=".18" transform="rotate(-30 '+(x-14)+' '+(y-18)+')"/>'
+  +'<text x="'+x+'" y="'+y+'">'+NAMES[i]+'</text></g>'});
+svg.innerHTML=s;
+
+const layers=[...document.querySelectorAll('.layer')];
+const beads=[...svg.querySelectorAll('.bead')];
+const count=document.getElementById('count');
+const norm=v=>v.normalize('NFC').replace(/\s+/g,'').trim().toLowerCase();
+
+function paint(){
+ layers.forEach((L,i)=>{
+  L.classList.toggle('open',i<opened);L.classList.toggle('sealed',i>=opened);
+  L.classList.toggle('waiting',i>opened);
+ });
+ beads.forEach((b,i)=>{
+  b.classList.toggle('open',i<opened);b.classList.toggle('locked',i>=opened);b.classList.toggle('next',i===opened);
+  b.querySelector('.b').setAttribute('fill',i<opened?'url(#sv)':'url(#dk)');
+ });
+ count.textContent=opened>=5?'다섯 알을 모두 굴렸습니다.':'굴린 알 '+opened+' / 5';
+}
+paint();
+
+layers.forEach((L,i)=>{
+ const f=L.querySelector('form'),inp=L.querySelector('input'),msg=L.querySelector('.msg');
+ f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(i!==opened)return;
+  let h='';try{h=await sha(norm(inp.value))}catch(err){}
+  if(KEYS[i].includes(h)){
+   opened=i+1;try{localStorage.setItem(SAVE,String(opened))}catch(err){}
+   msg.textContent='';inp.value='';paint();
+   if(i===4)finale();
+  }else{
+   msg.textContent='알이 구르지 않습니다.';
+   f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');
+  }
+ });
+});
+
+const go=i=>{layers[i].scrollIntoView({behavior:'smooth',block:'start'});if(i===opened)setTimeout(()=>layers[i].querySelector('input').focus({preventScroll:true}),500)};
+beads.forEach((b,i)=>{b.addEventListener('click',()=>go(i));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(i)}})});
+
+const song=document.getElementById('song'),bb=document.getElementById('bgm');let touched=false;song.volume=.55;
+const playUI=on=>{bb.classList.toggle('off',!on);bb.setAttribute('aria-label',on?'배경 음악 끄기':'배경 음악 켜기')};
+const start=()=>{const p=song.play();if(p)p.then(()=>playUI(true)).catch(()=>playUI(false))};
+bb.addEventListener('click',e=>{e.stopPropagation();touched=true;if(song.paused)start();else{song.pause();playUI(false)}});
+document.addEventListener('pointerdown',e=>{if(!touched&&e.target!==bb){touched=true;start()}});
+
+const intro=document.getElementById('intro');
+{let h='';for(let k=0;k<70;k++){const z=(Math.random()*2.4+1).toFixed(1);h+='<i class="'+(Math.random()<.25?'r':'')+'" style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;--d:'+(Math.random()*3+2.2).toFixed(1)+'s;--w:'+(Math.random()*4).toFixed(1)+'s;--o:'+(Math.random()*.5+.5).toFixed(2)+'"></i>'}document.getElementById('stars').innerHTML=h}
+let entered=false;const enter=()=>{if(entered)return;entered=true;touched=true;if(song.paused)start();intro.classList.add('flash');setTimeout(()=>intro.classList.add('hide'),380);setTimeout(()=>intro.hidden=true,900)};
+intro.addEventListener('click',enter);intro.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}});
+const fin=document.getElementById('fin'),fb=document.getElementById('finBeads'),ft=document.getElementById('finText');
+const BROKEN=[[-24,70,-40],[12,38,25],[-6,92,60],[-18,52,-20],[26,80,35]];
+function breakMala(on){svg.classList.toggle('broken',on);beads.forEach((b,i)=>{const[x,y,r]=BROKEN[i];b.style.transform=on?'translate('+x+'px,'+y+'px) rotate('+r+'deg)':''})}
+let skipping=false,waits=[];
+const wait=ms=>new Promise(r=>{if(skipping)return r();const t=setTimeout(r,ms);waits.push(()=>{clearTimeout(t);r()})});
+fin.addEventListener('click',()=>{skipping=true;waits.forEach(f=>f());waits=[]});
+async function finale(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){breakMala(true);return}
+ skipping=false;ft.innerHTML='';fin.classList.remove('blood');
+ let g='<path class="fc" d="M20 80 Q300 130 580 80" fill="none" stroke="#7d5a60" stroke-width="1.5"/>';
+ [80,190,300,410,520].forEach((x,i)=>{const y=(80+50*(1-((x-300)/280)**2)).toFixed(1);g+='<g style="--dx:'+[-60,30,-10,50,-40][i]+'px;--r:'+[-200,160,-90,240,-130][i]+'deg"><circle cx="'+x+'" cy="'+y+'" r="30" fill="url(#sv)" stroke="#5a4447"/><text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="18" fill="#2a1a1e" font-family="Hahmlet">'+NAMES[i]+'</text></g>'});
+ fb.innerHTML='<defs><radialGradient id="sv2" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#d9d4d6"/><stop offset=".75" stop-color="#8f888b"/><stop offset="1" stop-color="#4a4446"/></radialGradient></defs>'+g.replaceAll('url(#sv)','url(#sv2)');
+ fb.classList.remove('snap');fb.style.display='';
+ const was=!song.paused;song.pause();playUI(false);
+ fin.hidden=false;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));fin.classList.add('on');
+ await wait(1800);
+ fb.classList.add('snap');
+ [...fb.querySelectorAll('g')].forEach((el,i)=>setTimeout(()=>el.classList.add('fall'),skipping?0:[0,260,120,420,200][i]));
+ await wait(2300);fb.style.display='none';
+ const lines=['... 숨이 멎을 때 피를 삼켰던가?','삼켰던 것 같기도 하다.','따뜻하고 비릿한 맛이 있었다.','분노였을까, 피였을까.'];
+ for(const l of lines){const el=document.createElement('p');el.textContent=l;ft.appendChild(el);await wait(60);el.classList.add('show');await wait(1900)}
+ fin.classList.add('blood');await wait(1600);
+ const last=document.createElement('p');last.className='last foil';last.textContent='" 어떤 곳에도 귀의하지 못할 생은 언제나. "';ft.appendChild(last);await wait(60);last.classList.add('show');
+ await wait(3800);
+ skipping=true;fin.classList.remove('on');
+ setTimeout(()=>{fin.hidden=true;breakMala(true);if(was)start();layers[4].scrollIntoView({behavior:'smooth',block:'start'})},1200);
+}
+if(opened>=5)breakMala(true);
+document.getElementById('reset').addEventListener('click',()=>{opened=0;breakMala(false);try{localStorage.removeItem(SAVE)}catch(e){}paint();window.scrollTo({top:0,behavior:'smooth'})});
+}
+</script>
+</body>
+</html>
