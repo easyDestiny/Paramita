@@ -220,6 +220,11 @@ dt{color:var(--soft);white-space:nowrap}dd{margin:0}
 #finText p.show{opacity:1;filter:none}
 #finText p.last{margin-top:18px;font:200 clamp(22px,4vw,32px)/1.4 "Hahmlet",serif}
 #fin .skip{position:absolute;bottom:18px;left:0;right:0;text-align:center;margin:0;color:#6a5a5d;font-size:13px}
+#finBeads .half{transform-box:view-box;transition:transform 1.2s cubic-bezier(.4,0,.7,1),opacity 1.6s}
+#finBeads .half.l.drop{transform:rotate(32deg);opacity:0}
+#finBeads .half.r.drop{transform:rotate(-32deg);opacity:0}
+#finBeads .tremble{animation:trem .09s linear 10}
+@keyframes trem{50%{translate:0 1.5px}}
 #mala.broken path{opacity:.18;stroke-dasharray:6 10}
 #mala .bead{transform-box:fill-box;transform-origin:center;transition:transform 1.4s cubic-bezier(.3,1.4,.5,1)}
 </style>
@@ -314,23 +319,45 @@ function breakMala(on){svg.classList.toggle('broken',on);beads.forEach((b,i)=>{c
 let skipping=false,waits=[];
 const wait=ms=>new Promise(r=>{if(skipping)return r();const t=setTimeout(r,ms);waits.push(()=>{clearTimeout(t);r()})});
 fin.addEventListener('click',()=>{skipping=true;waits.forEach(f=>f());waits=[]});
+let ac=null;const AC=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+const snapS=()=>{const c=AC();if(!c)return;const n=Math.floor(c.sampleRate*.14),bf=c.createBuffer(1,n,c.sampleRate),dd=bf.getChannelData(0);for(let i=0;i<n;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);const src=c.createBufferSource();src.buffer=bf;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1600;const gn=c.createGain();gn.gain.value=.9;src.connect(f).connect(gn).connect(c.destination);src.start()};
+const tick=v=>{const c=AC();if(!c||v<.04)return;const t=c.currentTime,o=c.createOscillator(),gn=c.createGain();o.type='sine';o.frequency.setValueAtTime(2100+Math.random()*1100,t);gn.gain.setValueAtTime(.32*Math.min(1,v),t);gn.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(gn).connect(c.destination);o.start(t);o.stop(t+.09)};
 async function finale(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){breakMala(true);return}
+ AC();
  skipping=false;ft.innerHTML='';fin.classList.remove('blood');
- let g='<path class="fc" d="M20 80 Q300 130 580 80" fill="none" stroke="#7d5a60" stroke-width="1.5"/>';
- [80,190,300,410,520].forEach((x,i)=>{const y=(80+50*(1-((x-300)/280)**2)).toFixed(1);g+='<g style="--dx:'+[-60,30,-10,50,-40][i]+'px;--r:'+[-200,160,-90,240,-130][i]+'deg"><circle cx="'+x+'" cy="'+y+'" r="30" fill="url(#sv)" stroke="#5a4447"/><text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="18" fill="#2a1a1e" font-family="Hahmlet">'+NAMES[i]+'</text></g>'});
- fb.innerHTML='<defs><radialGradient id="sv2" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#d9d4d6"/><stop offset=".75" stop-color="#8f888b"/><stop offset="1" stop-color="#4a4446"/></radialGradient></defs>'+g.replaceAll('url(#sv)','url(#sv2)');
- fb.classList.remove('snap');fb.style.display='';
+ const W=600,FL=300,R=26,yQ=x=>{const t=(x-30)/540;return (1-t)*(1-t)*60+2*t*(1-t)*190+t*t*60};
+ const X=[110,205,300,395,490];
+ let g='<defs><radialGradient id="sv2" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#d9d4d6"/><stop offset=".75" stop-color="#8f888b"/><stop offset="1" stop-color="#4a4446"/></radialGradient></defs>';
+ g+='<path class="half l" d="M30 60 Q165 125 300 125" fill="none" stroke="#7d5a60" stroke-width="1.6" style="transform-origin:30px 60px"/>';
+ g+='<path class="half r" d="M300 125 Q435 125 570 60" fill="none" stroke="#7d5a60" stroke-width="1.6" style="transform-origin:570px 60px"/>';
+ X.forEach((x,i)=>{g+='<g class="fb" transform="translate('+x+' '+yQ(x).toFixed(1)+')"><circle r="'+R+'" fill="url(#sv2)" stroke="#5a4447"/><ellipse cx="-8" cy="-11" rx="8" ry="4" fill="#fff" opacity=".35"/><text text-anchor="middle" dominant-baseline="central" font-size="17" fill="#2a1a1e" font-family="Hahmlet">'+NAMES[i]+'</text></g>'});
+ fb.setAttribute('viewBox','0 0 600 330');fb.innerHTML=g;fb.style.display='';
  const was=!song.paused;song.pause();playUI(false);
  fin.hidden=false;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));fin.classList.add('on');
- await wait(1800);
- fb.classList.add('snap');
- [...fb.querySelectorAll('g')].forEach((el,i)=>setTimeout(()=>el.classList.add('fall'),skipping?0:[0,260,120,420,200][i]));
- await wait(2300);fb.style.display='none';
+ await wait(1500);
+ const halves=[...fb.querySelectorAll('.half')],gs=[...fb.querySelectorAll('.fb')];
+ halves.forEach(h=>h.classList.add('tremble'));gs.forEach(el=>el.classList.add('tremble'));
+ await wait(900);
+ snapS();halves.forEach(h=>{h.classList.remove('tremble');h.classList.add('drop')});gs.forEach(el=>el.classList.remove('tremble'));
+ const B=X.map((x,i)=>({x,y:yQ(x),vx:[-80,-35,15,55,95][i],vy:0,a:0,t0:[0,.32,.12,.55,.22][i],floor:false,done:false}));
+ await new Promise(res=>{let last=performance.now(),el=0;
+  const step=now=>{const dt=Math.min(.033,(now-last)/1000);last=now;el+=dt;
+   B.forEach((b,i)=>{if(b.done||el<b.t0)return;
+    if(!b.floor){b.vy+=1900*dt;b.y+=b.vy*dt;b.x+=b.vx*dt;
+     if(b.y>=FL-R){b.y=FL-R;const imp=b.vy;tick(imp/900);b.vy=-imp*.36;b.vx*=.86;if(Math.abs(b.vy)<70){b.vy=0;b.floor=true}}}
+    else{b.x+=b.vx*dt;b.vx*=Math.exp(-1.5*dt);if(Math.random()<Math.abs(b.vx)*dt*.04)tick(.08);if(Math.abs(b.vx)<3)b.done=true}
+    if(b.x<R){b.x=R;b.vx=-b.vx*.5;tick(.2)}if(b.x>W-R){b.x=W-R;b.vx=-b.vx*.5;tick(.2)}
+    b.a+=b.vx*dt/R*57.3;
+    gs[i].setAttribute('transform','translate('+b.x.toFixed(1)+' '+b.y.toFixed(1)+') rotate('+b.a.toFixed(1)+')')});
+   if(skipping||el>6.5||B.every(b=>b.done)){B.forEach((b,i)=>{b.y=FL-R;gs[i].setAttribute('transform','translate('+b.x.toFixed(1)+' '+b.y.toFixed(1)+') rotate('+b.a.toFixed(1)+')')});res();return}
+   requestAnimationFrame(step)};
+  requestAnimationFrame(step)});
+ await wait(900);
  const lines=['... 숨이 멎을 때 피를 삼켰던가?','삼켰던 것 같기도 하다.','따뜻하고 비릿한 맛이 있었다.','분노였을까, 피였을까.'];
  for(const l of lines){const el=document.createElement('p');el.textContent=l;ft.appendChild(el);await wait(60);el.classList.add('show');await wait(1900)}
  fin.classList.add('blood');await wait(1600);
- const last=document.createElement('p');last.className='last foil';last.textContent='" 어떤 곳에도 귀의하지 못할 생은 언제나. "';ft.appendChild(last);await wait(60);last.classList.add('show');
+ const lastP=document.createElement('p');lastP.className='last foil';lastP.textContent='" 어떤 곳에도 귀의하지 못할 생은 언제나. "';ft.appendChild(lastP);await wait(60);lastP.classList.add('show');
  await wait(3800);
  skipping=true;fin.classList.remove('on');
  setTimeout(()=>{fin.hidden=true;breakMala(true);if(was)start();layers[4].scrollIntoView({behavior:'smooth',block:'start'})},1200);
