@@ -294,7 +294,7 @@ layers.forEach((L,i)=>{
  });
 });
 
-const go=i=>{layers[i].scrollIntoView({behavior:'smooth',block:'start'});if(i===opened)setTimeout(()=>layers[i].querySelector('input').focus({preventScroll:true}),500)};
+const go=i=>{if(i===opened){const inp=layers[i].querySelector('input');inp.focus();inp.scrollIntoView({behavior:'smooth',block:'center'})}else layers[i].scrollIntoView({behavior:'smooth',block:'start'})};
 beads.forEach((b,i)=>{b.addEventListener('click',()=>go(i));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(i)}})});
 
 const song=document.getElementById('song'),bb=document.getElementById('bgm');let touched=false;song.volume=.55;
