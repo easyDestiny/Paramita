@@ -54,6 +54,7 @@ h1{margin:18px 0 4px;font:500 clamp(34px,6vw,52px)/1.05 "Hahmlet",serif;letter-s
 <style>
 #intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;align-content:center;gap:14px;padding:24px;background:#000;cursor:pointer;text-align:center;transition:opacity 1.6s}
 #intro.hide{opacity:0;pointer-events:none;transition:opacity .45s ease-in}
+#intro[hidden]{display:none}
 #intro.flash p{animation:none;opacity:1;color:#fff;text-shadow:0 0 16px rgba(255,255,255,.95),0 0 42px rgba(217,163,173,.8);transition:text-shadow .22s,color .22s}
 #intro.flash .tap{opacity:0}
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -65,7 +66,7 @@ h1{margin:18px 0 4px;font:500 clamp(34px,6vw,52px)/1.05 "Hahmlet",serif;letter-s
 #intro .tap{margin-top:30px;font-size:12px;color:#5a4d50;animation-delay:3.4s}
 @keyframes fadein{to{opacity:1}}
 </style>
-<div id="intro" role="button" tabindex="0" aria-label="눌러서 들어가기"><p>그대가 보았던 것 과는</p><p>어쩌면 조금 다른 염주 몇알의 이야기</p><p class="tap">눌러 주세요</p></div><p>눌러서 염주를 쥐어 주세요</p></div>
+<div id="intro" role="button" tabindex="0" aria-label="눌러서 들어가기"><p>그대가 보았던 것 과는</p><p>어쩌면 조금 다른 염주 몇알의 이야기</p><p class="tap">눌러 주세요</p></div>
 <audio id="song" src="Karma.mp3" loop preload="auto"></audio>
 <button id="bgm" class="off" type="button" aria-label="배경 음악 켜기">♪</button>
 <header>
@@ -203,6 +204,8 @@ dt{color:var(--soft);white-space:nowrap}dd{margin:0}
 
 <style>
 #fin{position:fixed;inset:0;z-index:10;background:#050304;display:grid;place-items:center;align-content:center;gap:10px;padding:24px;opacity:0;transition:opacity 1.2s;cursor:pointer;overflow:hidden}
+#fin[hidden]{display:none}
+#fin:not(.on){pointer-events:none}
 #fin.on{opacity:1}
 #fin::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(158,31,51,.85),rgba(80,8,20,.4) 45%,transparent 70%);opacity:0;transform:translateY(40%);transition:opacity 3s,transform 4s ease-out}
 #fin.blood::before{opacity:1;transform:none}
